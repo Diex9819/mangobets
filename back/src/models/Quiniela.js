@@ -84,6 +84,13 @@ const jornadaSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    // 👁️ Interruptor manual de VISIBILIDAD de pronósticos ajenos (admin). false → no-admin no ve `pronosticos`.
+    //    ADMIN siempre ve. INDEPENDIENTE de `recepcionAbierta`, `activa`, `horario`, `resultadoOficial`.
+    //    Puntos/leaderboard no dependen de esto. Default false.
+    picksVisibles: {
+      type: Boolean,
+      default: false,
+    },
     partidos: [partidoSchema],
     esDemo: {
       type: Boolean,

@@ -305,9 +305,14 @@ export const editarJornada = async (req, res) => {
     }
 
     // 🔓 Interruptor manual de recepción (admin)
-    const { recepcionAbierta } = req.body || {};
+    const { recepcionAbierta, picksVisibles } = req.body || {};
     if (recepcionAbierta !== undefined && typeof recepcionAbierta !== 'boolean') {
       errors.push({ field: 'recepcionAbierta', message: 'recepcionAbierta debe ser booleano' });
+    }
+
+    // 👁️ Interruptor manual de visibilidad de pronósticos ajenos (admin); separado de recepcionAbierta
+    if (picksVisibles !== undefined && typeof picksVisibles !== 'boolean') {
+      errors.push({ field: 'picksVisibles', message: 'picksVisibles debe ser booleano' });
     }
 
     let partidosUpdates = null;
@@ -352,7 +357,8 @@ export const editarJornada = async (req, res) => {
       nombre === undefined &&
       activa === undefined &&
       partidos === undefined &&
-      recepcionAbierta === undefined
+      recepcionAbierta === undefined &&
+      picksVisibles === undefined
     ) {
       errors.push({ field: 'body', message: 'No hay cambios para aplicar' });
     }
@@ -387,6 +393,11 @@ export const editarJornada = async (req, res) => {
     // 🔓 Interruptor manual de recepción
     if (recepcionAbierta !== undefined) {
       jornada.recepcionAbierta = recepcionAbierta;
+    }
+
+    // 👁️ Interruptor manual de visibilidad de pronósticos ajenos (no afecta recepción/puntos)
+    if (picksVisibles !== undefined) {
+      jornada.picksVisibles = picksVisibles;
     }
 
     await jornada.save();
@@ -805,6 +816,7 @@ function formatJornadaAdmin(doc) {
     activa: doc.activa,
     premio: doc.premio ?? 0,
     recepcionAbierta: doc.recepcionAbierta !== false,
+    picksVisibles: doc.picksVisibles === true,
     partidos: doc.partidos.map((p) => ({
       id: p._id.toString(),
       local: p.local,

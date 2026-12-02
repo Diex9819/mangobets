@@ -314,6 +314,23 @@ export class QuinielaAdminComponent implements OnInit, OnChanges {
       });
   }
 
+  // 👁️ Alternar visibilidad manual de pronósticos ajenos (jornada; SEPARADO de recepción)
+  togglePicksVisibles(jornada: Jornada) {
+    const nuevo = !(jornada.picksVisibles === true);
+
+    this.quinielaService
+      .editarJornada(jornada.id, { picksVisibles: nuevo })
+      .subscribe({
+        next: () => {
+          this.cargarJornadas();
+          this.publicado.emit();
+        },
+        error: (err) => {
+          this.createError = err.error?.error || 'Error al cambiar la visibilidad de pronósticos';
+        }
+      });
+  }
+
   // ⛔ Alternar cierre manual por partido
   toggleCerrado(jornadaId: string, partido: PartidoQuiniela) {
     this.quinielaService

@@ -35,10 +35,7 @@ export class HomeComponent implements OnInit {
   participanteSeleccionado: PosicionQuiniela | null = null;
   modalBloqueado = false;
 
-  // ⏱️ Fecha/hora de inicio de la jornada (primer partido) para privacidad de picks
-  private jornadaInicioMs: number | null = null;
-
-  // 🔒 ¿El backend incluyó los picks detallados en esta respuesta? (admin || jornada iniciada)
+  // 🔒 ¿El backend incluyó los picks detallados en esta respuesta? (ADMIN || picksVisibles)
   puedeVerPicks?: boolean;
 
   // 🆔 ID de la jornada activa (para actualizar el premio)
@@ -100,16 +97,7 @@ export class HomeComponent implements OnInit {
         this.jornadaId = jornada.id;
         this.premio = jornada.premio ?? 0;
 
-        // ⏱️ Determinar si la jornada ya inició (primer partido); seguro contra NaN
-        const partidos = jornada.partidos || [];
-        const tiempo = (p: { horario?: string; fechaInicio?: string } | undefined) => {
-          const ms = new Date(p?.horario ?? p?.fechaInicio ?? '').getTime();
-          return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
-        };
-        const primer = [...partidos].sort((a, b) => tiempo(a) - tiempo(b))[0];
-        const inicioMs = primer ? new Date(primer.horario ?? primer.fechaInicio ?? '').getTime() : null;
-        this.jornadaInicioMs = inicioMs !== null && !Number.isNaN(inicioMs) ? inicioMs : null;
-
+        // 👁️ Privacidad de picks NO usa horario; depende del backend `puedeVerPicks` (ADMIN || picksVisibles).
         this.quinielaService.getPosiciones(jornada.id).subscribe({
           next: (res) => {
             // 🏆 backend envía `position`; compat `posicion`
@@ -177,18 +165,12 @@ export class HomeComponent implements OnInit {
 
   // 🔍 Abrir detalle de pronóstico del participante (desde la tabla)
   abrirDetalleParticipante(p: PosicionQuiniela) {
-    const admin = this.isAdmin;
-    const inicio = this.jornadaInicioMs;
-
-    // 🔒 Sincronizado con backend `puedeVerPicks`. Si el backend no lo envía, fallback local.
-    const bloqueado =
-      this.puedeVerPicks !== undefined
-        ? !this.puedeVerPicks
-        : !admin && inicio !== null && Date.now() < inicio;
+    // 🔒 Fuente de verdad = backend `puedeVerPicks`. NO usar `horario`, `jornadaInicioMs`, `isAdmin` ni fallback local.
+    //    `undefined`/false → bloqueado. ADMIN siempre recibe `puedeVerPicks=true`.
+    this.modalBloqueado = this.puedeVerPicks !== true;
 
     this.participanteSeleccionado = p;
     this.mostrarDetalle = true;
-    this.modalBloqueado = bloqueado;
   }
 
   // ✖️ Cerrar modal de detalle

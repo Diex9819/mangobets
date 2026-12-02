@@ -125,6 +125,14 @@
           </button>
 
           <button
+            class="btn-mini"
+            [title]="j.picksVisibles ? 'Ocultar pronósticos' : 'Mostrar pronósticos'"
+            (click)="togglePicksVisibles(j)"
+          >
+            {{ j.picksVisibles ? '👁️ Pronósticos visibles' : '🔒 Pronósticos ocultos' }}
+          </button>
+
+          <button
             class="btn-agregar-partido"
             title="Agregar partido"
             (click)="abrirAgregarPartido(j.id)"

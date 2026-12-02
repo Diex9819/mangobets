@@ -274,6 +274,7 @@ export const listarJornadasActivas = async (req, res) => {
         nombre: j.nombre,
         activa: j.activa,
         premio: j.premio ?? 0,
+        picksVisibles: j.picksVisibles === true,
         partidos: j.partidos.length,
         createdAt: j.createdAt,
         updatedAt: j.updatedAt
@@ -661,22 +662,12 @@ export const listarPosiciones = async (req, res) => {
       .sort({ _id: 1 })
       .lean();
 
-    // 🔒 Privacidad: los pronósticos detallados de los participantes son
-    //    privados hasta que la jornada inicie (hora del primer partido).
-    //    El administrador puede verlos en cualquier momento.
+    // 🔒 Privacidad: picks ajenos SOLO si ADMIN o `picksVisibles===true`.
+    //    NO depende de `horario`/`fechaInicio`, `resultadoOficial`, `cerrado`, `recepcionAbierta`, `activa`, `enviado`.
+    //    ADMIN siempre puede ver. `horario` sigue usándose para cierre de recepción, no para privacidad.
     const esAdmin = Boolean(req.user && req.user.role === 'ADMIN');
-
-    // ⏱️ Primer partido por `horario` (canónico) o alias `fechaInicio`; orden determinista.
-    const tiempoPartido = (p) => {
-      const ms = new Date(p?.horario ?? p?.fechaInicio).getTime();
-      return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms; // fechas inválidas al final
-    };
-    const primerPartido = jornada.partidos.slice().sort((a, b) => tiempoPartido(a) - tiempoPartido(b))[0];
-
-    const inicioMs = primerPartido ? new Date(primerPartido.horario ?? primerPartido.fechaInicio).getTime() : null;
-    const inicioValido = inicioMs !== null && !Number.isNaN(inicioMs);
-    const iniciada = inicioValido && Date.now() >= inicioMs;
-    const puedeVerPicks = esAdmin || iniciada;
+    const picksVisibles = jornada.picksVisibles === true;
+    const puedeVerPicks = esAdmin || picksVisibles;
 
     // 🗂️ Agrupar pronósticos por persona (identidad)
     const participantesMap = new Map();
@@ -776,8 +767,10 @@ export const listarPosiciones = async (req, res) => {
     res.json({
       success: true,
       jornadaId,
-      // 🔒 ¿Esta respuesta incluye los `pronosticos` detallados? (admin || jornada iniciada)
+      // 🔒 ¿Esta respuesta incluye los `pronosticos` detallados? (ADMIN || picksVisibles). Siempre boolean.
       puedeVerPicks,
+      // 👁️ espejo del interruptor manual admin
+      picksVisibles,
       position: posiciones
     });
   } catch (err) {
@@ -794,6 +787,7 @@ function formatJornada(doc, miPronosticoDe) {
     activa: doc.activa,
     premio: doc.premio ?? 0,
     recepcionAbierta: doc.recepcionAbierta !== false,
+    picksVisibles: doc.picksVisibles === true,
     partidos: doc.partidos.map((p) => {
       const miPronostico = miPronosticoDe(p._id);
 

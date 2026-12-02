@@ -134,9 +134,9 @@
       <strong>{{ participanteSeleccionado.alias || participanteSeleccionado.userId || 'Anónimo' }}</strong>
     </p>
 
-    <!-- 🔒 PRIVACIDAD: antes de iniciar la jornada los picks son privados -->
+    <!-- 🔒 PRIVACIDAD: los picks ajenos son privados hasta que el ADMIN active la visibilidad -->
     <p class="modal-texto" *ngIf="modalBloqueado">
-      ⚠️ Los pronósticos de los participantes estarán visibles una vez que inicie la jornada.
+      🔒 Los pronósticos no estarán visibles hasta que el administrador los habilite.
     </p>
 
     <div class="resumen-lista" *ngIf="!modalBloqueado">

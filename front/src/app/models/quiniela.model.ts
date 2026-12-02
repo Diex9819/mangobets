@@ -36,6 +36,8 @@ export interface Jornada {
   premio?: number;
   /** 🔓 interruptor manual de recepción (admin); default true */
   recepcionAbierta?: boolean;
+  /** 👁️ interruptor manual de visibilidad de pronósticos ajenos (admin); default false. Separado de recepcionAbierta. */
+  picksVisibles?: boolean;
   partidos: PartidoQuiniela[];
   createdAt?: string;
   updatedAt?: string;
@@ -130,8 +132,10 @@ export interface PosicionQuiniela extends ParticipanteQuiniela {
 export interface ListarPosicionesResponse {
   success: boolean;
   jornadaId: string;
-  /** 🔒 true si `pronosticos` viene poblado (admin || jornada iniciada); si no, `pronosticos: []` */
+  /** 🔒 true si `pronosticos` viene poblado (ADMIN || picksVisibles); si no, `pronosticos: []` */
   puedeVerPicks?: boolean;
+  /** 👁️ espejo del interruptor manual admin */
+  picksVisibles?: boolean;
   /** 🏆 lista de posiciones (backend envía `position`; se mantiene `posicion` por compat) */
   position: PosicionQuiniela[];
   posicion?: PosicionQuiniela[];
@@ -185,6 +189,8 @@ export interface EditarJornadaPayload {
   activa?: boolean;
   /** 🔓 interruptor manual de recepción */
   recepcionAbierta?: boolean;
+  /** 👁️ interruptor manual de visibilidad de pronósticos ajenos */
+  picksVisibles?: boolean;
   partidos?: EditarJornadaPartidoPayload[];
 }
 
