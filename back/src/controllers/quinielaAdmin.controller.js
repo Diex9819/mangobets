@@ -390,12 +390,19 @@ export const editarJornada = async (req, res) => {
       jornada.activa = false;
     }
 
-    // 🔓 Interruptor manual de recepción
+    // 🔓 Interruptor manual de recepción + sincronización de visibilidad
     if (recepcionAbierta !== undefined) {
       jornada.recepcionAbierta = recepcionAbierta;
+
+      // 👁️ Si NO viene `picksVisibles` explícito:
+      //    cerrar recepción (recepcionAbierta=false) ⇒ picksVisibles=true
+      //    reabrir recepción (recepcionAbierta=true)  ⇒ picksVisibles=false
+      if (picksVisibles === undefined) {
+        jornada.picksVisibles = !recepcionAbierta;
+      }
     }
 
-    // 👁️ Interruptor manual de visibilidad de pronósticos ajenos (no afecta recepción/puntos)
+    // 👁️ `picksVisibles` explícito SOBREESCRIBE la sincronización (no afecta recepción/puntos)
     if (picksVisibles !== undefined) {
       jornada.picksVisibles = picksVisibles;
     }

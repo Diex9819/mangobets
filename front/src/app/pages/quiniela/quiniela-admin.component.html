@@ -117,22 +117,13 @@
           </button>
 
           <button
-            class="btn-mini"
+            type="button"
+            class="btn-recepcion"
             [title]="j.recepcionAbierta === false ? 'Abrir recepción' : 'Cerrar recepción'"
+            [attr.aria-pressed]="j.recepcionAbierta !== false"
             (click)="toggleRecepcionAbierta(j)"
           >
             {{ j.recepcionAbierta === false ? '🔓 Abrir recepción' : '🔒 Cerrar recepción' }}
-          </button>
-
-          <button
-            type="button"
-            class="btn-mini btn-picks-visibles"
-            [title]="j.picksVisibles ? 'Ocultar pronósticos de otros participantes' : 'Mostrar pronósticos de otros participantes'"
-            [attr.aria-label]="j.picksVisibles ? 'Pronósticos visibles: ocultar' : 'Pronósticos ocultos: mostrar'"
-            [attr.aria-pressed]="j.picksVisibles === true"
-            (click)="togglePicksVisibles(j)"
-          >
-            {{ j.picksVisibles ? '👁️ Pronósticos visibles' : '🔒 Pronósticos ocultos' }}
           </button>
 
           <button

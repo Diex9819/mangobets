@@ -297,12 +297,17 @@ export class QuinielaAdminComponent implements OnInit, OnChanges {
       });
   }
 
-  // 🔓 Alternar interruptor manual de recepción de pronósticos (jornada)
+  // 🔓 UN SOLO botón: alternar recepción + sincronizar visibilidad de pronósticos.
+  //    cerrar recepción (recepcionAbierta=false) ⇒ picksVisibles=true
+  //    reabrir recepción (recepcionAbierta=true)  ⇒ picksVisibles=false  (ADMIN siempre ve)
   toggleRecepcionAbierta(jornada: Jornada) {
-    const nuevo = !(jornada.recepcionAbierta !== false);
+    const nuevaRecepcion = !(jornada.recepcionAbierta !== false);
 
     this.quinielaService
-      .editarJornada(jornada.id, { recepcionAbierta: nuevo })
+      .editarJornada(jornada.id, {
+        recepcionAbierta: nuevaRecepcion,
+        picksVisibles: !nuevaRecepcion
+      })
       .subscribe({
         next: () => {
           this.cargarJornadas();
@@ -310,23 +315,6 @@ export class QuinielaAdminComponent implements OnInit, OnChanges {
         },
         error: (err) => {
           this.createError = err.error?.error || 'Error al cambiar la recepción';
-        }
-      });
-  }
-
-  // 👁️ Alternar visibilidad manual de pronósticos ajenos (jornada; SEPARADO de recepción)
-  togglePicksVisibles(jornada: Jornada) {
-    const nuevo = !(jornada.picksVisibles === true);
-
-    this.quinielaService
-      .editarJornada(jornada.id, { picksVisibles: nuevo })
-      .subscribe({
-        next: () => {
-          this.cargarJornadas();
-          this.publicado.emit();
-        },
-        error: (err) => {
-          this.createError = err.error?.error || 'Error al cambiar la visibilidad de pronósticos';
         }
       });
   }

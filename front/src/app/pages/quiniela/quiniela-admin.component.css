@@ -247,8 +247,43 @@
 .jornada-acciones {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   flex-shrink: 0;
+}
+
+/* ─── BOTÓN ÚNICO: ABRIR / CERRAR RECEPCIÓN ─── */
+.btn-recepcion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+
+  background: var(--mb-surface);
+  border: 1px solid var(--mb-border);
+  color: var(--mb-ink-2);
+  border-radius: var(--mb-radius-xs);
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.btn-recepcion:hover {
+  border-color: var(--mb-primary);
+  color: var(--mb-primary-hover);
+  background: var(--mb-primary-soft);
 }
 
 /* ─── BOTÓN: AGREGAR PARTIDO ─── */

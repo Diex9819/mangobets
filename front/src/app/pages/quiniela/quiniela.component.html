@@ -70,18 +70,6 @@
 
       <!-- 👑 ADMIN: GESTIÓN DE PARTICIPANTES / SOLICITUDES DE PAGO -->
       <div class="jornada-header-admin" *ngIf="esAdmin">
-        <!-- 👁️ Visibilidad de pronósticos ajenos (mismo togglePicksVisibles; no requiere expandir partidos) -->
-        <button
-          type="button"
-          class="btn-mini btn-picks-visibles"
-          [title]="jornada.picksVisibles ? 'Ocultar pronósticos de otros participantes' : 'Mostrar pronósticos de otros participantes'"
-          [attr.aria-label]="jornada.picksVisibles ? 'Pronósticos visibles: ocultar' : 'Pronósticos ocultos: mostrar'"
-          [attr.aria-pressed]="jornada.picksVisibles === true"
-          (click)="togglePicksVisibles(jornada)"
-        >
-          {{ jornada.picksVisibles ? '👁️ Pronósticos visibles' : '🔒 Pronósticos ocultos' }}
-        </button>
-
         <button class="btn-gestionar-participantes" (click)="abrirGestionParticipantes()">
           👥 Gestionar Participantes
           <span *ngIf="solicitudesPendientes > 0" class="badge-pendientes">{{ solicitudesPendientes }}</span>
