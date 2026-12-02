@@ -136,6 +136,33 @@ export class QuinielaComponent implements OnInit {
   // 🔄 Se incrementa en cada recarga para que el panel de admin se sincronice
   refreshAdminKey = 0;
 
+  // 👁️ ADMIN: alternar visibilidad de pronósticos ajenos (picksVisibles; separado de recepción)
+  picksVisiblesSaving = false;
+
+  togglePicksVisibles(jornada: Jornada | null) {
+    if (!jornada || !this.esAdmin || this.picksVisiblesSaving) return;
+
+    const nuevo = !(jornada.picksVisibles === true);
+
+    this.picksVisiblesSaving = true;
+
+    this.quinielaService
+      .editarJornada(jornada.id, { picksVisibles: nuevo })
+      .subscribe({
+        next: () => {
+          this.picksVisiblesSaving = false;
+          // refrescar jornada + panel admin + posiciones dependientes
+          this.refreshAdminKey++;
+          this.cargarJornada();
+        },
+        error: (err) => {
+          this.picksVisiblesSaving = false;
+          this.errorMessage =
+            err.error?.error || err.error?.message || 'Error al cambiar la visibilidad de pronósticos';
+        }
+      });
+  }
+
   // 📅 Cargar la jornada activa (jornadaId opcional: selección de quiniela)
   cargarJornada(jornadaId?: string) {
     this.cargando = true;
