@@ -99,6 +99,8 @@ export interface ListarJornadasActivasResponse {
 }
 
 export interface PronosticoParticipante {
+  /** 🚧 TEMPORAL ADMIN: _id del Pronostico (opcional, robustez) */
+  pronosticoId?: string;
   partidoId: string;
   golesLocal: number;
   golesVisita: number;
@@ -115,6 +117,37 @@ export interface ParticipanteQuiniela {
   aliasKey: string | null;
   estadoPago: EstadoPago;
   pronosticos: PronosticoParticipante[];
+}
+
+// 🚧 TEMPORAL ADMIN — payload para editar SOLO golesLocal/golesVisita de un pick
+export interface EditarPronosticoParticipantePayload {
+  partidoId: string;
+  userId: string | null;
+  aliasKey: string | null;
+  golesLocal: number;
+  golesVisita: number;
+  /** robustez; backend sigue verificando identidad + jornada + partido */
+  pronosticoId?: string;
+}
+
+export interface EditarPronosticoParticipanteResponse {
+  success: boolean;
+  temporal?: boolean;
+  matchedCount?: number;
+  modifiedCount?: number;
+  pronostico: {
+    id: string;
+    pronosticoId: string;
+    partidoId: string;
+    userId: string | null;
+    alias: string | null;
+    aliasKey: string | null;
+    golesLocal: number;
+    golesVisita: number;
+    enviado: boolean;
+    estadoPago: EstadoPago;
+    actualizadoEn?: string;
+  };
 }
 
 export interface ListarParticipantesResponse {

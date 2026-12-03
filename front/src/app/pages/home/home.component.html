@@ -144,6 +144,17 @@
         <span class="resumen-equipo">
           {{ pr.local || 'Local' }} [ {{ pr.golesLocal }} ] - [ {{ pr.golesVisita }} ] {{ pr.visitante || 'Visitante' }}
         </span>
+        <!-- 🚧 TEMPORAL ADMIN: editar golesLocal/golesVisita (solo isAdmin) -->
+        <button
+          *ngIf="isAdmin"
+          type="button"
+          class="btn-mini peligro btn-edit-pick"
+          title="ADMIN temporal: editar golesLocal y golesVisita"
+          [disabled]="editandoPronostico"
+          (click)="editarPronosticoParticipante(pr)"
+        >
+          ✏️
+        </button>
       </div>
       <!-- 📭 Empty-state: el modal nunca queda en blanco -->
       <div class="resumen-item" *ngIf="pronosticosDelParticipante.length === 0">

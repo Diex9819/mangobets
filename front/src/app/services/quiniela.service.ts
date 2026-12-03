@@ -15,6 +15,8 @@ import {
   MarcadorGoles,
   OperacionAdminResponse,
   ListarParticipantesResponse,
+  EditarPronosticoParticipantePayload,
+  EditarPronosticoParticipanteResponse,
   ListarPosicionesResponse,
   ListarJornadasActivasResponse,
   ActualizarPremioResponse,
@@ -137,6 +139,20 @@ export class QuinielaService {
   ): Observable<{ success: boolean; message: string; actualizados: number }> {
     return this.http.patch<{ success: boolean; message: string; actualizados: number }>(
       `${this.apiUrl}/jornadas/${jornadaId}/aprobar-participante`,
+      data,
+      { headers: this.authHeaders() }
+    );
+  }
+
+  // 🚧 TEMPORAL ADMIN: editar SOLO golesLocal/golesVisita de un pronóstico de un participante.
+  //    Mismo backend protegido verifyToken+isAdmin. Conserva identidad/estadoPago/enviado.
+  //    Retirar junto con EditarPronosticoParticipante* y la UI TEMPORAL ADMIN.
+  editarPronosticoParticipante(
+    jornadaId: string,
+    data: EditarPronosticoParticipantePayload
+  ): Observable<EditarPronosticoParticipanteResponse> {
+    return this.http.patch<EditarPronosticoParticipanteResponse>(
+      `${this.apiUrl}/admin/jornadas/${jornadaId}/participantes/pronostico`,
       data,
       { headers: this.authHeaders() }
     );

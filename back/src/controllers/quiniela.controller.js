@@ -695,6 +695,7 @@ export const listarPosiciones = async (req, res) => {
       );
 
       participante.pronosticos.push({
+        pronosticoId: p._id.toString(),
         partidoId: p.partidoId.toString(),
         golesLocal: p.golesLocal,
         golesVisita: p.golesVisita,

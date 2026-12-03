@@ -676,6 +676,7 @@ export const listarParticipantes = async (req, res) => {
       );
 
       participante.pronosticos.push({
+        pronosticoId: p._id.toString(),
         partidoId: p.partidoId.toString(),
         golesLocal: p.golesLocal,
         golesVisita: p.golesVisita,
@@ -756,6 +757,124 @@ export const aprobarParticipante = async (req, res) => {
   } catch (err) {
     console.error('Error en aprobarParticipante (quiniela admin):', err);
     res.status(500).json({ error: 'Error al actualizar el estado del participante' });
+  }
+};
+
+// ════════════════════════════════════════════════════════════════════════════
+// 🚧 TEMPORAL ADMIN — EDITAR PRONÓSTICO DE UN PARTICIPANTE
+//    Bloque agregado SOLO para corregir pronósticos enviados por error
+//    (p. ej. 0-0 accidental). `verifyToken` + `isAdmin` en la ruta.
+//    Edita ÚNICAMENTE `golesLocal` / `golesVisita`.
+//    Conserva `_id`, `partidoId`, `userId`, `alias`, `aliasKey`, `estadoPago`, `enviado`.
+//    No crea picks (no upsert), no toca `resultadoOficial`, no recalcula/persiste puntos
+//    (`listarPosiciones` / `listarParticipantes` los recalculan al recargar).
+//    Para retirar: borrar este bloque + ruta + service + UI marcada TEMPORAL ADMIN.
+// ════════════════════════════════════════════════════════════════════════════
+export const editarPronosticoParticipante = async (req, res) => {
+  try {
+    const { jornadaId } = req.params;
+    const { partidoId, userId, aliasKey, golesLocal, golesVisita, pronosticoId } = req.body || {};
+
+    if (!mongoose.isValidObjectId(jornadaId)) {
+      return res.status(400).json({ error: 'ID de jornada inválido' });
+    }
+    if (!partidoId || !mongoose.isValidObjectId(partidoId)) {
+      return res.status(400).json({ error: 'partidoId debe ser un ObjectId válido' });
+    }
+    if (pronosticoId !== undefined && pronosticoId !== null && !mongoose.isValidObjectId(pronosticoId)) {
+      return res.status(400).json({ error: 'pronosticoId debe ser un ObjectId válido' });
+    }
+
+    // 🧪 Solo enteros >= 0; NO se coacciona `null`, '', strings numéricos, negativos ni no enteros.
+    if (!Number.isInteger(golesLocal) || golesLocal < 0) {
+      return res.status(422).json({
+        error: 'Validation failed',
+        details: [{ field: 'golesLocal', message: 'golesLocal debe ser un entero >= 0' }]
+      });
+    }
+    if (!Number.isInteger(golesVisita) || golesVisita < 0) {
+      return res.status(422).json({
+        error: 'Validation failed',
+        details: [{ field: 'golesVisita', message: 'golesVisita debe ser un entero >= 0' }]
+      });
+    }
+
+    const jornada = await Jornada.findById(jornadaId);
+    if (!jornada) return res.status(404).json({ error: 'Jornada no encontrada' });
+
+    const ids = jornada.partidos.map((p) => p._id);
+    const partido = jornada.partidos.id(partidoId);
+    if (!partido) {
+      return res.status(404).json({ error: 'El partido no pertenece a la jornada', partidoId });
+    }
+
+    // 🪪 Identidad EXACTA igual que eliminarParticipante/listarPosiciones:
+    //    jornada + `partidoId` + `userId` + `aliasKey` (minúsculas). No se busca por `alias` visible.
+    const userIdRaw = userId === undefined || userId === null || userId === '' ? null : userId.toString();
+    let userIdFiltro = null;
+    if (userIdRaw) {
+      if (!mongoose.isValidObjectId(userIdRaw)) return res.status(400).json({ error: 'userId inválido', userId });
+      userIdFiltro = new mongoose.Types.ObjectId(userIdRaw);
+    }
+    const aliasKeyFiltro =
+      aliasKey === undefined || aliasKey === null ? null : String(aliasKey).trim().toLowerCase();
+
+    // 🔒 Scope a ESTA jornada + ESTE partido; no toca a otro con el mismo nombre/alias.
+    const filtro = {
+      partidoId: partido._id,
+      userId: userIdFiltro,
+      aliasKey: aliasKeyFiltro
+    };
+    if (pronosticoId) filtro._id = new mongoose.Types.ObjectId(pronosticoId.toString());
+
+    const pronostico = await Pronostico.findOne(filtro).lean();
+    if (!pronostico) {
+      return res.status(404).json({
+        error: 'Pronóstico no encontrado para ese participante, partido y jornada',
+        jornadaId, partidoId, userId: userId ?? null, aliasKey: aliasKey ?? null
+      });
+    }
+
+    // Guardia extra: el `_id` encontrado debe pertenecer a un partido de ESTA jornada.
+    const partidoEnJornada = ids.some((id) => id.toString() === pronostico.partidoId.toString());
+    if (!partidoEnJornada) return res.status(404).json({ error: 'Pronóstico no pertenece a la jornada' });
+
+    // ✏️ SOLO goles; `$set` no incluye identidad/pago/enviado. Sin `$setOnInsert`. Sin upsert.
+    const update = await Pronostico.updateOne(
+      { _id: pronostico._id },
+      { $set: { golesLocal, golesVisita } },
+      { runValidators: true }
+    );
+
+    const actualizado = await Pronostico.findById(pronostico._id).lean();
+
+    res.json({
+      success: true,
+      // 🚧 TEMPORAL ADMIN
+      temporal: true,
+      matchedCount: update.matchedCount,
+      modifiedCount: update.modifiedCount,
+      pronostico: {
+        id: actualizado._id.toString(),
+        pronosticoId: actualizado._id.toString(),
+        partidoId: actualizado.partidoId.toString(),
+        userId: actualizado.userId ? actualizado.userId.toString() : null,
+        alias: actualizado.alias ?? null,
+        aliasKey: actualizado.aliasKey ?? null,
+        golesLocal: actualizado.golesLocal,
+        golesVisita: actualizado.golesVisita,
+        enviado: actualizado.enviado === true,
+        estadoPago: actualizado.estadoPago || 'PENDIENTE',
+        actualizadoEn: actualizado.updatedAt
+      }
+    });
+  } catch (err) {
+    if (err.name === 'ValidationError') {
+      const details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+      return res.status(422).json({ error: 'Validation failed', details });
+    }
+    console.error('Error en editarPronosticoParticipante (quiniela admin):', err);
+    res.status(500).json({ error: 'Error al editar el pronóstico del participante' });
   }
 };
 

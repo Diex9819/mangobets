@@ -21,6 +21,7 @@ import {
   listarParticipantes,
   aprobarParticipante,
   eliminarParticipante,
+  editarPronosticoParticipante, // 🚧 TEMPORAL ADMIN
   actualizarPremio
 } from '../controllers/quinielaAdmin.controller.js';
 
@@ -113,6 +114,14 @@ router.patch(
   verifyToken,
   isAdmin,
   aprobarParticipante
+);
+
+// 🚧 TEMPORAL ADMIN: editar SOLO golesLocal/golesVisita de un pick de un participante en una jornada
+router.patch(
+  '/admin/jornadas/:jornadaId/participantes/pronostico',
+  verifyToken,
+  isAdmin,
+  editarPronosticoParticipante
 );
 
 // 👑 ELIMINAR PARTICIPANTE DE UNA JORNADA (borra sus pronósticos)
