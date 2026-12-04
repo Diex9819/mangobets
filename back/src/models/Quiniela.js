@@ -7,7 +7,9 @@ const resultadoSchema = new mongoose.Schema(
   {
     golesLocal: {
       type: Number,
+      required: [true, 'golesLocal es requerido'],
       min: [0, 'golesLocal debe ser >= 0'],
+      // ✅ 0 es entero válido; typeof number + entero + >=0. No `!golesLocal`.
       validate: {
         validator: Number.isInteger,
         message: 'golesLocal debe ser un entero >= 0'
@@ -15,7 +17,9 @@ const resultadoSchema = new mongoose.Schema(
     },
     golesVisita: {
       type: Number,
+      required: [true, 'golesVisita es requerido'],
       min: [0, 'golesVisita debe ser >= 0'],
+      // ✅ 0 es entero válido; typeof number + entero + >=0. No `!golesVisita`.
       validate: {
         validator: Number.isInteger,
         message: 'golesVisita debe ser un entero >= 0'

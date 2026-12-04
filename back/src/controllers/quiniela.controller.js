@@ -16,7 +16,15 @@ function calcularPuntos(pronostico, resultadoOficial) {
   const { golesLocal, golesVisita } = pronostico;
   const { golesLocal: ofL, golesVisita: ofV } = resultadoOficial;
 
-  // ✅ Marcador exacto: golesLocal y golesVisita coinciden con el oficial
+  // 🧪 `0` es entero válido; NO tratar 0 como falsy. Sin `!golesLocal`/`!golesVisita`.
+  const golesValidos =
+    Number.isInteger(golesLocal) && Number.isInteger(golesVisita) &&
+    Number.isInteger(ofL) && Number.isInteger(ofV) &&
+    golesLocal >= 0 && golesVisita >= 0 && ofL >= 0 && ofV >= 0;
+
+  if (!golesValidos) return null;
+
+  // ✅ Marcador exacto: golesLocal y golesVisita coinciden con el oficial. 0===0 OK.
   if (golesLocal === ofL && golesVisita === ofV) {
     return 2;
   }

@@ -219,12 +219,17 @@ export const publicarResultado = async (req, res) => {
       return res.status(400).json({ error: 'ID de jornada o de partido inválido' });
     }
 
+    // ✅ `0` es entero válido >= 0. `typeof number`, `Number.isInteger`, `>= 0`. NO `!golesLocal`.
+    //    `resultadoOficial` debe ser objeto {golesLocal, golesVisita}; `0-0`, `1-0`, `0-2` OK. No payload vacío.
+    const esGolesValido = (valor) =>
+      typeof valor === 'number' && Number.isInteger(valor) && valor >= 0;
+
     const esMarcadorValido =
-      resultadoOficial &&
-      Number.isInteger(resultadoOficial.golesLocal) &&
-      Number.isInteger(resultadoOficial.golesVisita) &&
-      resultadoOficial.golesLocal >= 0 &&
-      resultadoOficial.golesVisita >= 0;
+      resultadoOficial !== null &&
+      typeof resultadoOficial === 'object' &&
+      !Array.isArray(resultadoOficial) &&
+      esGolesValido(resultadoOficial.golesLocal) &&
+      esGolesValido(resultadoOficial.golesVisita);
 
     if (!esMarcadorValido) {
       return res.status(422).json({

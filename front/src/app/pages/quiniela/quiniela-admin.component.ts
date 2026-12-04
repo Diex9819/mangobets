@@ -131,19 +131,23 @@ export class QuinielaAdminComponent implements OnInit, OnChanges {
     this.mostrarEditor = !this.mostrarEditor;
     this.error = '';
 
-    if (this.mostrarEditor && this.partido?.resultadoOficial) {
+    if (this.mostrarEditor) {
+      // ⚽ SIEMPRE inicializar. `0` es un marcador válido; no usar `!goles`. 0-0 explícito por defecto.
       this.resultadoElegido = {
-        golesLocal: this.partido.resultadoOficial.golesLocal,
-        golesVisita: this.partido.resultadoOficial.golesVisita
+        golesLocal: this.partido?.resultadoOficial?.golesLocal ?? 0,
+        golesVisita: this.partido?.resultadoOficial?.golesVisita ?? 0
       };
     }
   }
 
-  // ✏️ Actualiza un lado del marcador del resultado (admin)
-  setResultadoGoles(lado: 'L' | 'V', valor: number) {
+  // ✏️ Actualiza un lado del marcador del resultado (admin). `0` es entero válido >= 0.
+  setResultadoGoles(lado: 'L' | 'V', valor: number | null) {
     if (!this.resultadoElegido) {
       this.resultadoElegido = { golesLocal: 0, golesVisita: 0 };
     }
+
+    // 🚫 No convertir `0` en falsy. `null`/''/NaN/negativos/no enteros NO se coaccionan a 0.
+    if (!this.esGolesValido(valor)) return;
 
     if (lado === 'L') {
       this.resultadoElegido.golesLocal = valor;
@@ -154,16 +158,28 @@ export class QuinielaAdminComponent implements OnInit, OnChanges {
 
   publicar() {
     if (!this.jornada || !this.partido || this.publicando) return;
-    if (!this.resultadoElegido) {
-      this.error = 'Completá el marcador del resultado';
+
+    // 🧪 Validar objeto completo. `0-0`, `1-0`, `0-2` OK. NO `!golesLocal` / `!golesVisita`.
+    const resultado = this.resultadoElegido ?? { golesLocal: 0, golesVisita: 0 };
+    if (
+      !this.esGolesValido(resultado.golesLocal) ||
+      !this.esGolesValido(resultado.golesVisita)
+    ) {
+      this.error = 'Completá el marcador del resultado (enteros >= 0; 0-0 es válido)';
       return;
     }
+
+    // 📦 payload limpio; `0` no se descarta. (No `!valor`, no `|| 0`, no objeto vacío.)
+    const payload: MarcadorGoles = {
+      golesLocal: resultado.golesLocal,
+      golesVisita: resultado.golesVisita
+    };
 
     this.publicando = true;
     this.error = '';
 
     this.quinielaService
-      .publicarResultado(this.jornada.id, this.partido.id, this.resultadoElegido)
+      .publicarResultado(this.jornada.id, this.partido.id, payload)
       .subscribe({
         next: () => {
           this.publicando = false;
@@ -175,6 +191,11 @@ export class QuinielaAdminComponent implements OnInit, OnChanges {
           this.error = err.error?.error || 'Error al publicar el resultado';
         }
       });
+  }
+
+  // ✅ `typeof valor === 'number' && Number.isInteger(valor) && valor >= 0`; `0` válido.
+  private esGolesValido(valor: unknown): valor is number {
+    return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0;
   }
 
   // ═══════════════

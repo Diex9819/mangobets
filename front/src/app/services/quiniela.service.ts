@@ -222,14 +222,23 @@ export class QuinielaService {
   }
 
   // 🏁 Publicar el resultado oficial de un partido (marcador exacto)
+  //    `0` es entero válido; payload `{ resultadoOficial: { golesLocal, golesVisita } }`.
+  //    0-0 / 1-0 / 0-2 OK. No `!valor`, no `|| 0`, no objeto vacío.
   publicarResultado(
     jornadaId: string,
     partidoId: string,
     resultado: MarcadorGoles
   ): Observable<Jornada> {
+    const body = {
+      resultadoOficial: {
+        golesLocal: resultado.golesLocal,
+        golesVisita: resultado.golesVisita
+      }
+    };
+
     return this.http.patch<Jornada>(
       `${this.apiUrl}/admin/jornadas/${jornadaId}/partidos/${partidoId}/resultado`,
-      { resultadoOficial: resultado },
+      body,
       { headers: this.authHeaders() }
     );
   }
